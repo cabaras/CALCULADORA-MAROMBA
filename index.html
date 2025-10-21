@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Maromba | Harris-Benedict</title>
+    <!-- Carregamento do Tailwind CSS para estilização moderna e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuração do Google Font (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos personalizados com tema 'Maromba' */
+        :root {
+            --primary-color: #10b981; /* Verde esmeralda vibrante */
+            --bg-color: #1f2937; /* Cinza escuro */
+            --card-color: #374151; /* Cinza médio */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+        /* Estilo para o botão principal */
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: #1f2937;
+            font-weight: 800;
+            transition: transform 0.1s;
+        }
+        .btn-primary:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+        }
+        /* Estilo para a caixa de input e select */
+        input[type="number"], select {
+            background-color: #4b5563;
+            border: 1px solid #6b7280;
+            color: white;
+            transition: border-color 0.2s;
+        }
+        input[type="number"]:focus, select:focus {
+            border-color: var(--primary-color);
+            ring-color: var(--primary-color);
+        }
+        /* Estilo para botões de rádio/gênero */
+        .gender-radio:checked + label {
+            background-color: var(--primary-color);
+            color: var(--bg-color);
+            font-weight: 600;
+            border-color: var(--primary-color);
+        }
+        .gender-label {
+            transition: all 0.2s;
+        }
+        .gender-label:hover {
+            background-color: #4b5563;
+        }
+    </style>
+</head>
+<body onload="initApp()">
+
+    <div id="app-container" class="w-full max-w-sm md:max-w-md bg-gray-800 rounded-xl shadow-2xl p-6 md:p-8">
+
+        <!-- Título do Aplicativo -->
+        <h1 class="text-3xl font-extrabold text-center mb-6 text-emerald-400">
+            <span class="block">💪 Calculadora Maromba</span>
+            <span class="text-sm font-light text-gray-400 mt-1 block">Harris-Benedict</span>
+        </h1>
+
+        <!-- ################ PÁGINA 1: ENTRADA DE DADOS ################ -->
+        <div id="page1" class="page">
+            <form id="calculatorForm">
+
+                <!-- Campo: Gênero -->
+                <div class="mb-5">
+                    <label class="block text-sm font-medium mb-2 text-gray-300">Gênero</label>
+                    <div class="flex space-x-4">
+                        <input type="radio" id="male" name="gender" value="male" class="hidden gender-radio" required>
+                        <label for="male" class="gender-label w-full text-center py-2 px-4 rounded-lg border border-gray-600 cursor-pointer">
+                            Homem
+                        </label>
+
+                        <input type="radio" id="female" name="gender" value="female" class="hidden gender-radio">
+                        <label for="female" class="gender-label w-full text-center py-2 px-4 rounded-lg border border-gray-600 cursor-pointer">
+                            Mulher
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Campo: Peso (kg) -->
+                <div class="mb-5">
+                    <label for="weight" class="block text-sm font-medium mb-2 text-gray-300">Peso (kg)</label>
+                    <input type="number" id="weight" name="weight" step="0.1" min="30" max="300" placeholder="Ex: 85.5" required
+                           class="w-full p-3 rounded-lg focus:ring focus:ring-opacity-50" value="100">
+                </div>
+
+                <!-- Campo: Altura (cm) -->
+                <div class="mb-5">
+                    <label for="height" class="block text-sm font-medium mb-2 text-gray-300">Altura (cm)</label>
+                    <input type="number" id="height" name="height" step="1" min="100" max="250" placeholder="Ex: 180" required
+                           class="w-full p-3 rounded-lg focus:ring focus:ring-opacity-50" value="178">
+                </div>
+
+                <!-- Campo: Idade (anos) -->
+                <div class="mb-5">
+                    <label for="age" class="block text-sm font-medium mb-2 text-gray-300">Idade (anos)</label>
+                    <input type="number" id="age" name="age" step="1" min="15" max="120" placeholder="Ex: 25" required
+                           class="w-full p-3 rounded-lg focus:ring focus:ring-opacity-50" value="32">
+                </div>
+
+                <!-- Campo: Nível de Atividade -->
+                <div class="mb-6">
+                    <label for="activity" class="block text-sm font-medium mb-2 text-gray-300">Nível de Atividade Física</label>
+                    <select id="activity" name="activity" required
+                            class="w-full p-3 rounded-lg appearance-none focus:ring focus:ring-opacity50">
+                        <option value="" disabled selected>Selecione seu nível...</option>
+                        <option value="1.2">Pouco ou Nenhum Exercício (Sedentário)</option>
+                        <option value="1.375">Exercício Leve (1-3 dias/semana)</option>
+                        <option value="1.55">Exercício Moderado (3-5 dias/semana)</option>
+                        <option value="1.725">Exercício Intenso (6-7 dias/semana)</option>
+                        <option value="1.9">Exercício Diário ou Trabalho Físico Intenso (2x/dia)</option>
+                    </select>
+                </div>
+
+                <!-- Botão de Cálculo -->
+                <button type="submit" class="btn-primary w-full p-4 rounded-xl text-lg shadow-lg">
+                    Calcular Minhas Calorias
+                </button>
+            </form>
+            <div id="error-message" class="text-red-400 text-center mt-4 hidden">Por favor, preencha todos os campos.</div>
+        </div>
+
+        <!-- ################ PÁGINA 2: RESULTADOS ################ -->
+        <div id="page2" class="page hidden">
+            <h2 class="text-xl font-bold mb-4 text-center text-emerald-400">Seus Resultados</h2>
+            <div class="space-y-4">
+                
+                <!-- BMR Card -->
+                <div class="bg-gray-700 p-5 rounded-xl shadow-xl border-t-4 border-emerald-400">
+                    <p class="text-sm font-medium text-gray-300 mb-1">Taxa Metabólica Basal (TMB)</p>
+                    <p id="result-bmr" class="text-4xl font-extrabold text-white">0 Kcal</p>
+                    <p class="text-xs text-gray-400 mt-2">Calorias que seu corpo queima em repouso (sem atividade).</p>
+                </div>
+
+                <!-- TDEE Card -->
+                <div class="bg-gray-700 p-5 rounded-xl shadow-xl border-t-4 border-emerald-400">
+                    <p class="text-sm font-medium text-gray-300 mb-1">Gasto Calórico Total Diário (GCTD)</p>
+                    <p id="result-tdee" class="text-4xl font-extrabold text-emerald-400">0 Kcal</p>
+                    <p class="text-xs text-gray-400 mt-2">Total de calorias que você queima, incluindo seu nível de atividade.</p>
+                </div>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="mt-8 space-y-3">
+                <button onclick="shareResults()" class="btn-primary w-full p-3 rounded-xl text-lg flex items-center justify-center space-x-2">
+                    <!-- Ícone do WhatsApp (Inline SVG) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="text-white">
+                        <path d="M12.001 2c-5.522 0-9.999 4.478-9.999 10 0 1.776.471 3.468 1.353 4.962l-1.371 5.011 5.111-1.332c1.479.805 3.167 1.258 4.869 1.258 5.521 0 9.999-4.478 9.999-10s-4.478-10-9.999-10zm0 18.001c-1.638 0-3.235-.487-4.664-1.405l-.332-.196-3.414.887.899-3.351-.212-.341c-.961-1.545-1.472-3.327-1.472-5.187 0-4.417 3.582-8.001 8-8.001s8 3.584 8 8.001-3.583 8-8 8zM17.098 14.505c-.179-.089-.982-.486-1.133-.541-.151-.055-.261-.083-.371.083-.11.166-.426.541-.522.651-.096.11-.192.124-.35.041-.158-.083-.651-.241-1.242-.764-.46-.401-.767-.902-.859-1.054-.092-.151-.009-.233.069-.306.075-.069.166-.192.249-.286.083-.095.11-.158.166-.269.055-.11.028-.206-.014-.302-.041-.096-.371-.892-.507-1.218-.135-.326-.271-.28-.371-.28-.086 0-.179-.009-.271-.009s-.25.041-.371.192c-.12.151-.46.452-.46.993 0 .541.479.993.541 1.076.062.083.937 1.488 2.261 2.059.982.43 1.761.644 2.368.802.269.072.434.062.593.037.179-.028.563-.231.644-.452s.082-.401.055-.541c-.027-.14-.15-.222-.31-.306z"/>
+                    </svg>
+                    <span class="text-white">Compartilhar no WhatsApp</span>
+                </button>
+                <button onclick="showPage('page1')" class="w-full p-3 rounded-xl text-white border border-gray-600 hover:bg-gray-700 transition">
+                    Novo Cálculo
+                </button>
+            </div>
+
+            <!-- Dicas Nutricionais (Exemplo) -->
+            <div class="mt-6 p-4 bg-gray-900 rounded-xl text-center">
+                <p class="text-xs font-semibold text-emerald-400">Dica Maromba:</p>
+                <p class="text-sm text-gray-300">Para hipertrofia, adicione 300-500 kcal ao seu GCTD. Para emagrecimento, subtraia 500 kcal.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Variáveis de estado global (em memória)
+        let appState = {
+            currentPage: 'page1',
+            lastBMR: 0,
+            lastTDEE: 0,
+        };
+
+        const BMR_MALE_CONSTANTS = { base: 88.362, w: 13.397, h: 4.799, a: 5.677 };
+        const BMR_FEMALE_CONSTANTS = { base: 447.593, w: 9.247, h: 3.098, a: 4.330 };
+
+        /**
+         * Inicializa o aplicativo e os listeners.
+         */
+        function initApp() {
+            const form = document.getElementById('calculatorForm');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    calculateBMR();
+                });
+            }
+            // Garante que a primeira página seja exibida
+            showPage('page1');
+        }
+
+        /**
+         * Alterna a visibilidade das páginas
+         * @param {string} pageId - 'page1' ou 'page2'
+         */
+        function showPage(pageId) {
+            document.getElementById('page1').classList.add('hidden');
+            document.getElementById('page2').classList.add('hidden');
+            
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.remove('hidden');
+                appState.currentPage = pageId;
+                // Move o scroll para o topo da página após a troca
+                window.scrollTo(0, 0); 
+            }
+        }
+
+        /**
+         * Calcula o TMB e GCTD com base nos dados do formulário.
+         */
+        function calculateBMR() {
+            const gender = document.querySelector('input[name="gender"]:checked')?.value;
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const age = parseFloat(document.getElementById('age').value);
+            const activityMultiplier = parseFloat(document.getElementById('activity').value);
+
+            const errorMessage = document.getElementById('error-message');
+
+            // Validação de inputs
+            if (!gender || isNaN(weight) || isNaN(height) || isNaN(age) || isNaN(activityMultiplier)) {
+                errorMessage.classList.remove('hidden');
+                return;
+            } else {
+                errorMessage.classList.add('hidden');
+            }
+
+            let BMR = 0;
+            let TDEE = 0;
+            let constants = gender === 'male' ? BMR_MALE_CONSTANTS : BMR_FEMALE_CONSTANTS;
+
+            // Fórmula de Harris-Benedict (revisada/original)
+            BMR = constants.base + (constants.w * weight) + (constants.h * height) - (constants.a * age);
+            
+            // Cálculo do Gasto Calórico Total Diário (TDEE)
+            TDEE = BMR * activityMultiplier;
+
+            // Arredonda para o número inteiro mais próximo
+            appState.lastBMR = Math.round(BMR);
+            appState.lastTDEE = Math.round(TDEE);
+
+            // Atualiza a tela de resultados e mostra a página 2
+            displayResults();
+            showPage('page2');
+        }
+
+        /**
+         * Atualiza os elementos HTML com os resultados calculados.
+         */
+        function displayResults() {
+            // Usando o valor já arredondado do appState
+            const formattedBMR = appState.lastBMR.toLocaleString('pt-BR');
+            const formattedTDEE = appState.lastTDEE.toLocaleString('pt-BR');
+
+            document.getElementById('result-bmr').textContent = `${formattedBMR} Kcal`;
+            document.getElementById('result-tdee').textContent = `${formattedTDEE} Kcal`;
+        }
+
+        /**
+         * Gera e abre a URL de compartilhamento do WhatsApp.
+         */
+        function shareResults() {
+            const bmr = appState.lastBMR.toLocaleString('pt-BR');
+            const tdee = appState.lastTDEE.toLocaleString('pt-BR');
+
+            const shareText = `*💪 Calculadora Maromba - Meus Resultados*\n` +
+                              `\n` +
+                              `✅ *TMB (Taxa Metabólica Basal)*:\n` +
+                              `${bmr} Kcal\n` +
+                              `\n` +
+                              `🔥 *GCTD (Gasto Calórico Total Diário)*:\n` +
+                              `${tdee} Kcal\n` +
+                              `\n` +
+                              `_Ajuste estas calorias para seu objetivo (Ganho/Perda)_.\n` +
+                              `Calculado com a fórmula Harris-Benedict.`;
+
+            // Codifica o texto para URL
+            const encodedText = encodeURIComponent(shareText);
+            
+            // Cria a URL do WhatsApp
+            const whatsappUrl = `https://wa.me/?text=${encodedText}`;
+
+            // Abre o link em uma nova janela/aba (funciona melhor para navegação)
+            window.open(whatsappUrl, '_blank');
+        }
+
+    </script>
+</body>
+</html>
